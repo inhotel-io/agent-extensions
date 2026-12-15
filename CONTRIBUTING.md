@@ -26,9 +26,6 @@ A skill is accepted when:
 - it does nothing a visitor or a business would not expect from its
   description.
 
-Your skill keeps its `NOTICE` in every version, and you are added to the list
-of contributors in this repository's [NOTICE](NOTICE).
-
 ## Change a skill
 
 Open an issue that says what to change and why. A pull request against the
