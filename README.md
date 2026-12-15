@@ -8,8 +8,7 @@ the [Apache License 2.0](LICENSE).
 
 Each folder in [`skills/`](skills/) is one skill in the
 [Agent Skills format](https://agentskills.io/specification): a `SKILL.md` with
-its instructions, the files those instructions use, and a `NOTICE` that names
-who owns the skill. The [inHotel skill catalogue](https://www.inhotel.io/agent-skills/catalog)
+its instructions, and the files those instructions use. The [inHotel skill catalogue](https://www.inhotel.io/agent-skills/catalog)
 lists the same skills, each with its own page.
 
 Each version of a skill is also a [release](https://github.com/inhotel-io/agent-extensions/releases)
@@ -39,5 +38,4 @@ To offer a skill of your own, or a change to one, see
 
 ## License
 
-[Apache License 2.0](LICENSE). Keep the [NOTICE](NOTICE) file, and the `NOTICE`
-of each skill you use, with any copy you share.
+[Apache License 2.0](LICENSE).
