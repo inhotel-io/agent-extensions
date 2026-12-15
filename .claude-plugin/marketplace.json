@@ -1,0 +1,14 @@
+{
+  "name": "agent-extensions",
+  "description": "Skills for AI agents in travel and hospitality, published by inHotel.",
+  "owner": {
+    "name": "inHotel Sàrl"
+  },
+  "plugins": [
+    {
+      "name": "agent-extensions",
+      "source": "./",
+      "description": "Every skill in inhotel-io/agent-extensions: skills for AI agents in travel and hospitality, published by inHotel."
+    }
+  ]
+}
