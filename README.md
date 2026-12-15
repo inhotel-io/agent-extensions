@@ -18,15 +18,7 @@ of this repository, `<skill>-<version>`, with the skill as one zip,
 
 ## Use a skill
 
-- **Claude Code:** add this repository as a plugin marketplace and install its
-  plugin, which holds every skill here:
-
-  ```
-  /plugin marketplace add inhotel-io/agent-extensions
-  /plugin install agent-extensions@agent-extensions
-  ```
-
-  To take one skill only, copy its folder into `~/.claude/skills/`, or into a
+- **Claude Code:** copy the skill's folder into `~/.claude/skills/`, or into a
   project's `.claude/skills/`.
 - **Claude apps that take uploaded skills:** download the skill's zip from its
   release and upload it.
