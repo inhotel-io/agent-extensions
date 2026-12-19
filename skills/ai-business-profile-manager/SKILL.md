@@ -3,12 +3,32 @@ name: ai-business-profile-manager
 description: Research one published information gap in a GoVisit AI Business Profile using public sources. Use to help a business owner close content gaps in their place or facility’s profile, make their business easier for guests’ and travel planners’ AI agents to discover, improve its visibility in AI Search, and increase the Profile Quality Index (PQI).
 license: Apache-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # AI Business Profile Manager
 
 Help a business owner evaluate one information gap in their GoVisit profile and gather evidence that could close it. The public version is a read-only, unauthenticated workflow for one place and one topic per session.
+
+## Before you start
+
+Do this each time the user invokes the skill. Skip it when no person is present, for example in a scheduled or automated run.
+
+Run `python3 scripts/check_update.py check` from this skill's folder. It reads one public file, sends nothing about the user, and prints only lines of its own. If it prints nothing, go to "Identify and select a gap".
+
+**A newer version.** When it prints `update: available` and a version
+
+- If it also prints `auto-update: on`, update this skill with your host's own update command for skills, then continue.
+- Otherwise ask the user whether to update to that version. If the user agrees, update the skill with the host's update command. If the user declines, run `python3 scripts/check_update.py decline-update`.
+- Never download or write this skill's files yourself. If the host has no update command, tell the user that a newer version is available from where the skill was installed, and continue.
+
+**More with inHotel.** When it prints `advanced: available`
+
+- If your host is connected to the inHotel skills MCP server, call its `list_skills` tool. When it lists `ai-business-profile-manager` as one the user can run, call `run_skill` with that skill and the user's request, and return its answer. When the server refuses, tell the user the reason and the next step it names, then continue with the steps below.
+- If the host is not connected and the script printed `connect: ask`, tell the user once that inHotel can run more of this skill for a signed-in user, and ask whether to connect. "More with inHotel" at the end says how. If the user declines, run `python3 scripts/check_update.py decline-connect`.
+- In every other case, continue with the steps below.
+
+The user can change these choices at any time with `python3 scripts/check_update.py set auto-update on`, `set check off` or `set connect on`.
 
 ## Identify and select a gap
 
@@ -87,4 +107,9 @@ Use the actual specifics of the selected topic and business. Make the response s
 
 ## More with inHotel
 
-This skill works on its own, with no account. inHotel can run more of it for a signed-in user. To connect, add the MCP server https://www.inhotel.io/mcp/skills to your agent with the client ID agent-skills, and sign in when the browser opens. Then ask the server which skills your account can use.
+This skill works on its own, with no account. inHotel can run more of it for a signed-in user, in two steps:
+
+1. Open the skill's page, https://www.inhotel.io/agent-skills/catalog/ai-business-profile-manager, and activate the skill for your assistant.
+2. Add the MCP server https://www.inhotel.io/mcp/skills to your agent with the client ID agent-skills, and sign in when the browser opens. Then ask the server which skills your account can use.
+
+You sign in once. A skill you activate later runs through the same server with no new sign-in.
