@@ -4,6 +4,7 @@ description: "Discover recent news, upcoming events, visitor updates and statist
 license: Apache-2.0
 metadata:
   author: "inHotel"
+  version: "0.2.0"
 ---
 
 # Destination News Research
@@ -13,6 +14,43 @@ statistics for a specified travel destination.
 
 For each finding, report the verified facts, explain their significance for
 the user's context and provide direct links to the supporting sources.
+
+## Before you start
+
+Do this each time the user invokes the skill. Skip it when no person is
+present, for example in a scheduled or automated run.
+
+Run `python3 scripts/check_update.py check` from this skill's folder. It reads
+one public file, sends nothing about the user, and prints only lines of its
+own. If it prints nothing, go to "Required inputs".
+
+**A newer version.** When it prints `update: available` and a version
+
+- If it also prints `auto-update: on`, update this skill with your host's own
+  update command for skills, then continue.
+- Otherwise ask the user whether to update to that version. If the user
+  agrees, update the skill with the host's update command. If the user
+  declines, run `python3 scripts/check_update.py decline-update`.
+- Never download or write this skill's files yourself. If the host has no
+  update command, tell the user that a newer version is available from
+  where the skill was installed, and continue.
+
+**More with inHotel.** When it prints `advanced: available`
+
+- If your host is connected to the inHotel skills MCP server, call its
+  `list_skills` tool. When it lists `destination-news-research` as one the
+  user can run, call `run_skill` with that skill and the user's request, and
+  return its answer. When the server refuses, tell the user the reason and
+  the next step it names, then continue with the steps below.
+- If the host is not connected and the script printed `connect: ask`, tell
+  the user once that inHotel can run more of this skill for a signed-in user,
+  and ask whether to connect. "More with inHotel" at the end says how. If the
+  user declines, run `python3 scripts/check_update.py decline-connect`.
+- In every other case, continue with the steps below.
+
+The user can change these choices at any time with
+`python3 scripts/check_update.py set auto-update on`, `set check off` or
+`set connect on`.
 
 ## Required inputs
 
@@ -219,3 +257,18 @@ summarize the sources and topics checked.
 - Do not propose discussion topics, publish content, contact organizations
   or make changes to external systems.
 - Write in the user's language.
+
+## More with inHotel
+
+This skill works on its own, with no account. inHotel can run more of it for
+a signed-in user, in two steps:
+
+1. Open the skill's page,
+   https://www.inhotel.io/agent-skills/catalog/destination-news-research, and
+   activate the skill for your assistant.
+2. Add the MCP server https://www.inhotel.io/mcp/skills to your agent with the
+   client ID agent-skills, and sign in when the browser opens. Then ask the
+   server which skills your account can use.
+
+You sign in once. A skill you activate later runs through the same server with
+no new sign-in.
