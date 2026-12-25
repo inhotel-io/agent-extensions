@@ -847,7 +847,7 @@ function install() {
   Object.assign(globals.InhotelFocusChat, {
     getAttributeValue,
     getConfigValue,
-    version: "0.3.1",
+    version: "0.3.0",
   });
   // Optional data-config on the single loader can point to JSON in the head.
   const loader = document.currentScript;

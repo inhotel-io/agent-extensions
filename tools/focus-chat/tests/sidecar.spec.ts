@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const origin = "http://localhost:42003";
 const script =
-  process.env.FOCUS_CHAT_TEST_ASSET || "dist/v0.3.1/focus-chat.min.js";
+  process.env.FOCUS_CHAT_TEST_ASSET || "dist/v0.3.0/focus-chat.min.js";
 const overlay = '[data-ih-overlay="1"]';
 const popupSelector = overlay + " .ih-popup";
 const panelSelector = overlay + " .agent-panel";
@@ -62,6 +62,9 @@ async function arrange(
   });
   await page.goto(origin + "/");
   await page.addScriptTag({ path: script });
+  expect(
+    await page.evaluate(() => (window as any).InhotelFocusChat?.version),
+  ).toBe("0.3.0");
   await page.locator("#trigger").click();
   const popup = page.locator(popupSelector);
   await expect(popup).toBeVisible();
