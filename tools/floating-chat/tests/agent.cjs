@@ -587,8 +587,11 @@ test('contextual chat uses the final artifact and ignores interim output', async
   const sent = await send(
     sse([
       {result: {kind: 'task', task: {context_id: 'nested-context'}, status: {state: 'submitted'}}},
+      {result: {kind: 'message', role: 'user', parts: [{kind: 'text', text: 'Echoed user question'}]}},
       {result: {kind: 'status-update', status: {state: 'working', message: {parts: [{kind: 'text', text: 'Running the flow…'}]}}}},
-      {result: {kind: 'artifact-update', artifact: {artifactId: 'answer', parts: [{kind: 'text', text: 'Breakfast is available.'}]}}},
+      {result: {kind: 'artifact-update', artifact: {artifactId: 'context', name: 'source_context', parts: [{kind: 'text', text: 'Guest page context (internal)'}]}}},
+      {result: {kind: 'artifact-update', artifact: {artifactId: 'answer', name: 'result', parts: [{kind: 'text', text: 'Breakfast is available.'}]}}},
+      {result: {kind: 'artifact-update', artifact: {artifactId: 'debug', name: 'flow_debug', parts: [{kind: 'text', text: 'Internal debug output'}]}}},
       {result: {kind: 'status-update', final: true, status: {state: 'completed', message: {parts: [{kind: 'text', text: 'Breakfast is available.'}]}}}},
     ]),
     {dialect: 'inhotel', responseMode: 'final'}

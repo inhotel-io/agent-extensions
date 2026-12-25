@@ -161,7 +161,7 @@
     {
       "source": "helpers/a2a-client.ts",
       "path": "helpers/a2a-client.ts",
-      "sha256": "7cd6bb5182219d8fd9cb030154f18b119861264a4e0328d39f6ba6e3f42ac8e3"
+      "sha256": "8c9c360283fbb8cc6fa645e8834a5702b3446d33c10189948111b8f9cddecf15"
     },
     {
       "source": "helpers/agent-card.ts",

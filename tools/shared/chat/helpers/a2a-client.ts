@@ -344,8 +344,13 @@ function a2aReply(onToken: StreamCallback, finalOnly = false): Reply {
   let lastWord = '';
   const artifactIds: string[] = [];
   const artifacts: string[] = [];
+  const artifactNames: string[] = [];
   const addArtifact = (artifact: any, append: boolean) => {
     const text = extractTextFromParts(artifact?.parts);
+    const name = String(artifact?.name || '').toLowerCase().trim();
+    // Context, diagnostics and intermediate artifacts are never the visible
+    // answer in Focus Chat's final-response mode.
+    if (finalOnly && /(?:^|[\s_-])(source|context|flow|progress|intermediate|debug|tool|diagnostic)(?:$|[\s_-])/.test(name)) return;
     const id = String(
       artifact && artifact.artifactId != null ? artifact.artifactId : ''
     );
@@ -353,8 +358,10 @@ function a2aReply(onToken: StreamCallback, finalOnly = false): Reply {
     if (at < 0) {
       artifactIds.push(id);
       artifacts.push('');
+      artifactNames.push(name);
       at = artifacts.length - 1;
     }
+    if (name) artifactNames[at] = name;
     artifacts[at] = append ? artifacts[at] + text : text;
     if (text && !finalOnly) onToken(text);
   };
@@ -367,13 +374,17 @@ function a2aReply(onToken: StreamCallback, finalOnly = false): Reply {
         return false;
       }
       if (kind === 'message') {
+        if (finalOnly && result.role && !['agent', 'assistant'].includes(result.role)) return false;
         // A message is the whole answer, and the stream's end.
         lastWord = extractTextFromParts(result.parts) || lastWord;
         return true;
       }
       if (kind === 'status-update' || kind === 'task') {
         const state = result.status?.state;
-        const text = extractTextFromParts(result.status?.message?.parts);
+        const message = result.status?.message;
+        const text = finalOnly && message?.role && !['agent', 'assistant'].includes(message.role)
+          ? ''
+          : extractTextFromParts(message?.parts);
         if (LAST_WORD_STATES.includes(state)) {
           if (text) lastWord = text;
         } else if (state !== 'submitted' && text && (!finalOnly || !isSystemMessage(text))) {
@@ -393,7 +404,17 @@ function a2aReply(onToken: StreamCallback, finalOnly = false): Reply {
       }
       return false;
     },
-    text: () => artifacts.filter(Boolean).join('\n\n') || lastWord || progress,
+    text: () => {
+      if (!finalOnly) return artifacts.filter(Boolean).join('\n\n') || lastWord || progress;
+      // The deployed inHotel contract prefers the artifact called result. If
+      // no final artifact is named, use the final status message or last
+      // meaningful artifact instead of concatenating unrelated results.
+      const named = artifactNames.findIndex((name) => name === 'result');
+      const otherFinal = artifactNames.findIndex((name) => ['final', 'final-response', 'final_response', 'answer', 'response'].includes(name));
+      return (named >= 0 ? artifacts[named] : '') ||
+        (otherFinal >= 0 ? artifacts[otherFinal] : '') ||
+        lastWord || artifacts.filter(Boolean).slice(-1)[0] || progress;
+    },
   };
 }
 
