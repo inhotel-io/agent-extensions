@@ -226,11 +226,16 @@ class Overlay {
     const mobile = width <= 600 || window.matchMedia("(pointer: coarse)").matches;
     // The keyboard may shrink only the visual viewport (and pan its origin),
     // or shrink the layout viewport as well. Track the undocked height for both.
+    const wasDocked = this.keyboardRestoreTop !== null;
+    const heightReduction =
+      Math.max(window.innerHeight, this.keyboardBaseline.height) - height;
+    // Use a smaller threshold during dismissal so intermediate viewport sizes
+    // cannot discard the original popup position before the keyboard is gone.
     const keyboard = !!(
       mobile &&
-      (composerFocused || this.keyboardRestoreTop !== null) &&
+      (composerFocused || wasDocked) &&
       Math.abs((visual?.scale || 1) - 1) < 0.05 &&
-      Math.max(window.innerHeight, this.keyboardBaseline.height) - height > 80
+      (heightReduction > (wasDocked ? 2 : 80) || (wasDocked && top > 2))
     );
     if (!keyboard && this.keyboardRestoreTop === null)
       this.keyboardBaseline = { width, height: window.innerHeight };
@@ -472,6 +477,21 @@ class Overlay {
       if (event.button !== 0 || (event.target as Element)?.closest("button"))
         return;
       event.preventDefault();
+      const viewport = this.viewport();
+      if (
+        this.keyboardRestoreTop !== null &&
+        viewport.top <= 2 &&
+        window.innerHeight - viewport.height <= 2 &&
+        this.keyboardBaseline.height - viewport.height <= 80
+      ) {
+        // An explicit new drag takes precedence if the browser has settled at
+        // a slightly different height after dismissing its keyboard.
+        this.keyboardRestoreTop = null;
+        this.keyboardBaseline = {
+          width: viewport.width,
+          height: window.innerHeight,
+        };
+      }
       pointer = event.pointerId;
       startX = event.clientX;
       startY = event.clientY;

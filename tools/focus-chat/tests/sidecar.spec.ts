@@ -540,6 +540,20 @@ test("mobile keyboard uses the shifted visual viewport and restores the previous
   expect(keyboard.panel.bottom).toBeLessThanOrEqual(keyboard.input.top + 1);
   await expect(popup.locator(".ih-send")).toBeInViewport();
 
+  // The browser can emit several intermediate measurements while the keyboard
+  // closes. Keep restoring the original position until the viewport is full.
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperties(viewport, {
+      height: { configurable: true, value: 800 },
+      offsetTop: { configurable: true, value: 10 },
+    });
+    viewport.dispatchEvent(new Event("resize"));
+  });
+  await expect
+    .poll(async () => (await geometry(page)).popup.bottom)
+    .toBeCloseTo(810, 0);
+
   await page.evaluate(() => {
     const viewport = window.visualViewport!;
     Reflect.deleteProperty(viewport, "height");
@@ -573,6 +587,13 @@ test("mobile layout-resizing keyboards dock the composer and restore it on dismi
     })
     .toBeCloseTo(480, 0);
   await expect(popup.locator(".ih-send")).toBeInViewport();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect
+    .poll(async () => {
+      const box = (await popup.boundingBox())!;
+      return box.y + box.height;
+    })
+    .toBeCloseTo(800, 0);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect
     .poll(async () => (await popup.boundingBox())!.y)
