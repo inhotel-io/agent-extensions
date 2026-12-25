@@ -1,0 +1,51 @@
+name: Focus Chat
+
+on:
+  pull_request:
+    paths:
+      - 'tools/focus-chat/**'
+      - 'tools/shared/chat/**'
+      - '.github/workflows/focus-chat.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/focus-chat/**'
+      - 'tools/shared/chat/**'
+      - '.github/workflows/focus-chat.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tools/focus-chat
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/focus-chat/package-lock.json
+      - name: Check shared snapshot against canonical source
+        working-directory: .
+        run: node tools/shared/chat/sync.cjs --target focus-chat --check
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Verify reproducible distribution
+        run: |
+          cp dist/v0.3.0/manifest.json /tmp/focus-chat-manifest.json
+          npm run build
+          cmp /tmp/focus-chat-manifest.json dist/v0.3.0/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: focus-chat-v0.3.0-candidate
+          path: tools/focus-chat/dist/v0.3.0/
