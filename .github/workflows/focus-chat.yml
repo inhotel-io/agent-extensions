@@ -42,10 +42,10 @@ jobs:
       - run: npm test
       - name: Verify reproducible distribution
         run: |
-          cp dist/v0.3.0/manifest.json /tmp/focus-chat-manifest.json
+          cp dist/v0.3.1/manifest.json /tmp/focus-chat-manifest.json
           npm run build
-          cmp /tmp/focus-chat-manifest.json dist/v0.3.0/manifest.json
+          cmp /tmp/focus-chat-manifest.json dist/v0.3.1/manifest.json
       - uses: actions/upload-artifact@v4
         with:
-          name: focus-chat-v0.3.0-candidate
-          path: tools/focus-chat/dist/v0.3.0/
+          name: focus-chat-v0.3.1-candidate
+          path: tools/focus-chat/dist/v0.3.1/
