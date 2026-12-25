@@ -9,6 +9,7 @@ the [Apache License 2.0](LICENSE).
 | Tool | Purpose |
 | --- | --- |
 | [Floating Chat](tools/floating-chat/README.md) | Embeddable floating chat for travel and hospitality websites and A2A-compatible agents |
+| [Focus Chat](tools/focus-chat/README.md) | Contextual chat launched from links or buttons, with page-specific context for A2A-compatible agents |
 
 The tools are standalone projects with their own dependencies, tests and
 installation instructions. See [the tools directory](tools/README.md).
