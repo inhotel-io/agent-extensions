@@ -1,5 +1,13 @@
 # Contributing
 
+## Tools
+
+Open issues and pull requests for standalone tools here. Run the tests and
+build documented in the tool’s README before proposing a change. For new
+tools, follow [the tools directory conventions](tools/README.md).
+
+## Skills
+
 inHotel publishes the skills here from its platform, and a skill's folder
 changes only with a release. So a contribution starts as an issue.
 
