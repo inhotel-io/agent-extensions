@@ -8,6 +8,12 @@ examples.
 | --- | --- |
 | [Floating Chat](floating-chat/README.md) | Floating chat for any compatible A2A agent |
 
+## Shared libraries
+
+[`shared/chat/`](shared/chat/README.md) contains canonical reusable chat
+components and generated source distribution tooling. Each consuming tool
+retains its own standalone dependencies and build.
+
 ## Conventions
 
 - Use a lowercase, hyphenated directory name.

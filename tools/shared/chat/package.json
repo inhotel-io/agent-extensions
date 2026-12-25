@@ -1,0 +1,13 @@
+{
+  "name": "@inhotel-io/shared-chat",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Reusable chat components and agent/UI configuration for standalone tools",
+  "scripts": {
+    "check": "node sync.cjs --target floating-chat --check",
+    "test": "node --test tests/distribution.cjs",
+    "sync:floating": "node sync.cjs --target floating-chat",
+    "sync:focus": "node sync.cjs --target focus-chat"
+  }
+}
