@@ -1,8 +1,17 @@
 # Agent Extensions
 
-Skills for AI agents in travel and hospitality, published by
+Reusable tools and skills for AI agents in travel and hospitality, published by
 [inHotel](https://www.inhotel.io/). Anyone may use, change and share them under
 the [Apache License 2.0](LICENSE).
+
+## Tools
+
+| Tool | Purpose |
+| --- | --- |
+| [Floating Chat](tools/floating-chat/README.md) | Embeddable floating chat for travel and hospitality websites and A2A-compatible agents |
+
+The tools are standalone projects with their own dependencies, tests and
+installation instructions. See [the tools directory](tools/README.md).
 
 ## Skills
 
@@ -33,7 +42,7 @@ propose a change in an issue rather than editing it.
 
 ## Contributing
 
-To offer a skill of your own, or a change to one, see
+To contribute a tool or skill, see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
