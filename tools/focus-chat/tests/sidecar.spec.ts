@@ -181,13 +181,22 @@ test("sidecar is snapped inside the installer iframe viewport", async ({
 }) => {
   const { popup } = await arrange(page);
   await expectSnapped(page);
+  // Let the initial panel-open resize and positioning callbacks settle before
+  // simulating a host that explicitly overrides the popup's coordinates.
+  await page.evaluate(
+    () => new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    }),
+  );
   // At x=210 neither side fits without a small translation. Keep the two
   // panes snapped with the smallest adjustment to the externally chosen x.
   await popup.evaluate((element) => {
     element.style.left = "210px";
   });
   await expectSnapped(page, "right");
-  expect((await geometry(page)).popup.left).toBeCloseTo(182, 0);
+  await expect
+    .poll(async () => (await geometry(page)).popup.left)
+    .toBeCloseTo(182, 0);
 });
 
 test("left sidecar moves as one pane and stops at the viewport boundary", async ({
@@ -261,10 +270,22 @@ test("right sidecar stays on the right and clamps the combined widget at both ed
     anchorLeft: 450,
     anchorTop: 250,
   });
-  // A host alignment write can initially place the sidecar on the right.
-  await popup.evaluate((element) => {
-    element.style.left = "30px";
-  });
+  // Move the closed chat to the left edge, then open its naturally
+  // right-attached sidecar. This exercises the actual user interaction.
+  await popup.locator(".ih-avatar-btn").click();
+  await expect(page.locator(panelSelector)).toHaveCount(0);
+  const closedSpacer = (await popup.locator(".ih-header-spacer").boundingBox())!;
+  const closedX = closedSpacer.x + closedSpacer.width / 2;
+  const closedY = closedSpacer.y + closedSpacer.height / 2;
+  await page.mouse.move(closedX, closedY);
+  await page.mouse.down();
+  await page.mouse.move(1, closedY, { steps: 12 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await popup.boundingBox())!.x)
+    .toBeCloseTo(margin, 0);
+  await popup.locator(".ih-avatar-btn").click();
+  await expect(page.locator(panelSelector)).toBeVisible();
   await expectSnapped(page, "right");
   const start = await geometry(page);
   const spacer = (await popup.locator(".ih-header-spacer").boundingBox())!;
