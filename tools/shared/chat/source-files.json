@@ -7,6 +7,7 @@
   "components/ChatFooterEmail.tsx",
   "components/ChatHeader.tsx",
   "components/ChatInformation.tsx",
+  "components/ChatMarkdown.tsx",
   "components/ChatMessage.module.css",
   "components/ChatMessage.tsx",
   "components/ChatMessageBody.tsx",

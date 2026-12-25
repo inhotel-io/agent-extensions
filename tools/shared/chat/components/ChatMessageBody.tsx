@@ -1,102 +1,25 @@
 import React from 'react';
-import ReactMarkdown from 'react-markdown';
-import gfm from 'remark-gfm';
-import breaks from 'remark-breaks';
+import ChatMarkdown from './ChatMarkdown';
 import {Prism as SyntaxHighlighter} from 'react-syntax-highlighter';
 import {oneLight} from 'react-syntax-highlighter/dist/cjs/styles/prism';
 import {Box, Flex, Image, ThemeUIStyleObject} from 'theme-ui';
 import {Attachment} from '../helpers/types';
 import CustomEmoji from './CustomEmoji';
 
-const allowedElements = [
-  'br', 'p', 'em', 'strong', 'blockquote', 'del', 'a', 'img', 'ul', 'ol',
-  'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'code', 'pre', 'hr', 'table',
-  'thead', 'tbody', 'tr', 'th', 'td', 'input', 'span',
-];
-
-// Modern react-markdown uses HAST components instead of an AST text renderer.
-// Wrap regular text nodes to preserve Floating Chat's escaped Twemoji rendering;
-// leave code blocks and formatting whitespace in the original text form.
-function wrapMarkdownText() {
-  return (tree: any) => {
-    const visit = (node: any) => {
-      if (!Array.isArray(node.children) || ['code', 'pre'].includes(node.tagName)) return;
-      node.children = node.children.map((child: any) => {
-        if (child.type === 'text' && child.value.trim()) {
-          return {type: 'element', tagName: 'span', properties: {dataChatText: true}, children: [child]};
-        }
-        visit(child);
-        return child;
-      });
-    };
-    visit(tree);
-  };
+// The richer Floating Chat bubble adds the existing emoji and syntax
+// highlighting behavior to the shared lightweight Markdown renderer.
+function renderMarkdownText(text: string) {
+  return <CustomEmoji text={text} className="message-text" />;
 }
 
-const markdownComponents = {
-  span: ({node, children, ...props}: any) => node?.properties?.dataChatText
-    ? <CustomEmoji text={String(children)} className="message-text" />
-    : <span {...props}>{children}</span>,
-  img: ({node, ...props}: any) => (
-    <img {...props} style={{maxWidth: '100%', maxHeight: 400, borderRadius: 4}} />
-  ),
-  a: ({node, ...props}: any) => (
-    <a {...props} target="_blank" rel="noopener noreferrer" />
-  ),
-  table: ({children}: any) => (
-    <div className="Text--markdown-table-wrap">
-      <table className="Text--markdown-table">{children}</table>
-    </div>
-  ),
-  hr: () => <hr className="Text--markdown-hr" />,
-  code: ({node, children}: any) => (
-    <code className="Text--markdown-inline-code">{children}</code>
-  ),
-  pre: ({children}: any) => {
-    const code = React.Children.toArray(children)[0] as React.ReactElement<any>;
-    const language = code?.props?.className?.match(/language-([^ ]+)/)?.[1];
-    const text = String(code?.props?.children || '').replace(/\n$/, '');
-    if (language) {
-      return (
-        <SyntaxHighlighter language={language} style={oneLight} PreTag="div"
-          customStyle={{margin: '8px 0', padding: '12px', borderRadius: 6, fontSize: 13, lineHeight: 1.45}}
-          codeTagProps={{style: {fontFamily: 'inherit'}}}>
-          {text}
-        </SyntaxHighlighter>
-      );
-    }
-    return <pre className="Text--markdown-pre"><code>{text}</code></pre>;
-  },
-  li: ({node, children, className, ...rest}: any) => (
-    className?.includes('task-list-item')
-      ? <li {...rest} className="Text--markdown-task" style={{listStyle: 'none', marginLeft: -20}}>{children}</li>
-      : <li {...rest} className={className}>{children}</li>
-  ),
-  input: ({node, type, checked}: any) => (
-    type === 'checkbox' ? <input type="checkbox" checked={checked} readOnly style={{marginRight: 6}} /> : null
-  ),
-};
-
-// Chat text can also be placed inside a product-specific message bubble or
-// information panel. The default keeps Floating Chat's established wrapper.
-export function ChatMarkdown({content, className, interactiveLinks = true, wrap = true, nativeEmoji = false}: {
-  content: string;
-  className?: string;
-  interactiveLinks?: boolean;
-  wrap?: boolean;
-  nativeEmoji?: boolean;
-}) {
-  const markdown = (
-    <ReactMarkdown
-      allowedElements={allowedElements}
-      components={interactiveLinks ? markdownComponents : {...markdownComponents, a: ({children}) => <span>{children}</span>}}
-      remarkPlugins={[gfm, breaks]}
-      rehypePlugins={nativeEmoji ? [] : [wrapMarkdownText]}
-    >
-      {content}
-    </ReactMarkdown>
+function renderMarkdownCode(text: string, language: string) {
+  return (
+    <SyntaxHighlighter language={language} style={oneLight} PreTag="div"
+      customStyle={{margin: '8px 0', padding: '12px', borderRadius: 6, fontSize: 13, lineHeight: 1.45}}
+      codeTagProps={{style: {fontFamily: 'inherit'}}}>
+      {text}
+    </SyntaxHighlighter>
   );
-  return wrap ? <div className={`Text--markdown ${className || ''}`}>{markdown}</div> : markdown;
 }
 
 const ChatMessageAttachment = ({
@@ -199,7 +122,8 @@ const ChatMessageBody = ({
 
   return (
     <Box sx={parsedSx} data-chat-bubble="true">
-      <ChatMarkdown content={content} className={className} interactiveLinks={interactiveLinks} />
+      <ChatMarkdown content={content} className={className} interactiveLinks={interactiveLinks}
+        renderText={renderMarkdownText} renderCode={renderMarkdownCode} />
       {attachments && attachments.length > 0 && (
         <Box mt={2} className={`Text--markdown ${className || ''}`}>
           {attachments.map((attachment) => {

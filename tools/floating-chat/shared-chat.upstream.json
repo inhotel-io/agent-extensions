@@ -44,6 +44,11 @@
       "sha256": "d9ecfa7e8f6cb96e52b5e9821aacc98017767b6f43353ec8530cec35f7d1c6c0"
     },
     {
+      "source": "components/ChatMarkdown.tsx",
+      "path": "components/ChatMarkdown.tsx",
+      "sha256": "6d91d3bfbbaf012ef3d82dad5076d7eaa618f8254e6f831ac15b02f81d098d96"
+    },
+    {
       "source": "components/ChatMessage.module.css",
       "path": "components/ChatMessage.module.css",
       "sha256": "54b044ddaa0b42653e92aa4ac6ec88f359591974b41e9bc1ac15891869d2bbdd"
@@ -56,7 +61,7 @@
     {
       "source": "components/ChatMessageBody.tsx",
       "path": "components/ChatMessageBody.tsx",
-      "sha256": "2b3bd5a6ef647f43dabef3416adf14c58555c19b053f7ba2f15dfffc4454f3b4"
+      "sha256": "89e29eaa865837522e6ecdedcdb8c9d6bba9568ff22cb6802e60a31e01b4827a"
     },
     {
       "source": "components/ChatMessages.tsx",
