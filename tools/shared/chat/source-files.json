@@ -26,6 +26,7 @@
   "components/ResizableTextArea/hooks.ts",
   "components/ResizableTextArea/index.tsx",
   "components/ResizableTextArea/utils.ts",
+  "components/SendButton.tsx",
   "components/SendIcon.tsx",
   "components/SenderAvatar.tsx",
   "components/SupplementalContent.tsx",
