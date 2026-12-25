@@ -5,10 +5,8 @@ import React, {
   useState,
   type CSSProperties,
 } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import remarkBreaks from "remark-breaks";
-import SendIcon from "../vendor/shared-chat/components/SendIcon";
+import SendButton from "../vendor/shared-chat/components/SendButton";
+import ChatMarkdown from "../vendor/shared-chat/components/ChatMarkdown";
 import CloseIcon from "../vendor/shared-chat/components/CloseIcon";
 import InhotelBranding from "../vendor/shared-chat/components/InhotelBranding";
 import { streamMessage } from "../vendor/shared-chat/helpers/a2a-client";
@@ -155,9 +153,7 @@ function AgentPanel({ agent }: { agent: FocusAgent }) {
           <div className="compact-body">
             {card?.role && <div className="role-only">{card.role}</div>}
             <div className="desc">
-              <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
-                {description}
-              </ReactMarkdown>
+              <ChatMarkdown content={description} wrap={false} />
             </div>
           </div>
         </div>
@@ -341,18 +337,7 @@ export function Popup({
               {message.role === "user" ? (
                 message.content
               ) : (
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm, remarkBreaks]}
-                  components={{
-                    a: ({ children, ...props }) => (
-                      <a {...props} target="_blank" rel="noopener noreferrer">
-                        {children}
-                      </a>
-                    ),
-                  }}
-                >
-                  {message.content}
-                </ReactMarkdown>
+                <ChatMarkdown content={message.content} wrap={false} />
               )}
             </div>
           ))}
@@ -396,16 +381,18 @@ export function Popup({
                 }
               }}
             />
-            <button
+            <SendButton
+              native
               type="button"
               className="ih-send"
               disabled={loading || !agent.endpoint}
               aria-label="Send"
               title="Send"
               onClick={() => void send(draft)}
-            >
-              <SendIcon width={20} height={20} fill="currentColor" />
-            </button>
+              iconWidth={20}
+              iconHeight={20}
+              iconFill="currentColor"
+            />
           </div>
           <div className="ih-branding">
             {agent.provider && (

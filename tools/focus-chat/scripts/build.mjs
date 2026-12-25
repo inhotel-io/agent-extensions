@@ -20,7 +20,7 @@ const common = {
   platform: "browser",
   format: "iife",
   target: ["es2022"],
-  jsx: "transform",
+  jsx: "automatic",
   define: { "process.env.NODE_ENV": '"production"' },
   loader: { ".css": "text" },
   legalComments: "inline",

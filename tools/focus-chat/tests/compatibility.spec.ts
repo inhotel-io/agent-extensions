@@ -607,3 +607,54 @@ test("candidate restores anonymous single-embed legacy storage and handles recov
     ),
   ).toBeNull();
 });
+
+test("candidate shared Send button and native Markdown rendering", async ({
+  page,
+}) => {
+  await arrange(page, "dist/v0.3.0/focus-chat.js");
+  const answer = [
+    "**Guest details** 👋 [Amenities](https://example.com/amenities)",
+    "- [x] Breakfast available",
+    "",
+    "| Facility | Open |",
+    "| --- | --- |",
+    "| Pool | Yes |",
+    "",
+    "```json",
+    '{"available": true}',
+    "```",
+    "",
+    '<img src=x onerror="window.focusUnsafe = true">',
+  ].join("\n");
+  await page.route(origin + "/rpc/restaurant", (route) =>
+    route.fulfill({
+      json: {
+        result: {
+          contextId: "shared-markdown",
+          response: { text: answer },
+        },
+      },
+    }),
+  );
+  await page.locator("#restaurant-trigger").click();
+  const popup = page.locator('[data-ih-overlay="1"] .ih-popup');
+  const send = popup.getByRole("button", { name: "Send" });
+  await expect(send).toHaveClass("ih-send");
+  await expect(send).toHaveAttribute("type", "button");
+  await expect(send.locator("svg")).toHaveCSS("fill", "rgb(255, 255, 255)");
+  await popup.locator("textarea").fill("Show Markdown");
+  await send.click();
+  const message = popup.locator(".ih-msg.assistant:not(.greeting)").last();
+  await expect(message.locator("strong")).toHaveText("Guest details");
+  await expect(message).toContainText("👋");
+  await expect(
+    message.getByRole("link", { name: "Amenities" }),
+  ).toHaveAttribute("target", "_blank");
+  await expect(message.locator("input[type=checkbox]")).toBeChecked();
+  await expect(message.locator("table")).toContainText("Pool");
+  await expect(message.locator("pre code")).toContainText('"available": true');
+  await expect(message.locator("img[onerror]")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => (window as any).focusUnsafe),
+  ).toBeUndefined();
+});
