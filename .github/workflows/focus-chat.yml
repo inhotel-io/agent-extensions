@@ -33,6 +33,9 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: tools/focus-chat/package-lock.json
+      - name: Check shared snapshot against canonical source
+        working-directory: .
+        run: node tools/shared/chat/sync.cjs --target focus-chat --check
       - run: npm ci
       - run: npm run typecheck
       - run: npx playwright install --with-deps chromium
