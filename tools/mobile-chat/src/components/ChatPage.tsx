@@ -361,6 +361,10 @@ export default function ChatPage({ agentCardUrl, skillName, sourceChannel }: Pro
         assistantName={branding?.name ?? ""}
         assistantAvatar={branding?.assistant_avatar ?? null}
         backgroundImageUrl={branding?.background_image_url ?? null}
+        entityType={branding?.entity_type ?? null}
+        role={branding?.role ?? null}
+        organizationName={branding?.organization_name ?? null}
+        agentCardName={branding?.agent_card_name ?? null}
         collapsed={heroCollapsed}
       />
 

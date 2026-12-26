@@ -3,7 +3,7 @@
   "archiveDate": "2026-04-18",
   "archiveSha256": "10d869aeee48c0f8c8fa1aef04b9edf50754f3227986824b2eb481fce7f6e39c",
   "applicationVersion": "0.1.0",
-  "status": "Recovered original application source as supplied in the handover archive. Exact production revision has not been established.",
+  "status": "Recovered source reconciled with the deployed Kubernetes application on 2026-12-26. All compared application browser chunks, server JavaScript chunks, compiled route JavaScript and public asset files match the deployed image byte for byte.",
   "archiveFiles": {
     "postcss.config.mjs": "dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde",
     "Dockerfile": "fcec4c26b5bfaa6d99e864eab484cf2922ae46b9a44470f46d75202c0838cd0c",
@@ -44,5 +44,20 @@
       "reason": "Remove a trailing blank line from the archived stylesheet without changing any CSS rules.",
       "importedSha256": "9bf0642c0924fd7330cf794230228961f82f2bdae5ed8ea7ea0029a797e8f254"
     }
+  },
+  "productionReconciliation": {
+    "date": "2026-12-26",
+    "imageRevision": "2136bf73d46942fa01db24dce7738e0415060cfe",
+    "imageDigest": "sha256:07094a09584282c7ac8b1610b4da2c8546621651db149a767c44c515233015e4",
+    "reason": "Reconcile the deployed agent-card display-name precedence, role and agent-card name, assistant/person title-bar rendering, and title-bar CSS.",
+    "files": {
+      "src/app/globals.css": "cf2261318fe8807de0c595b0b31ba43633f197432e8d0af4499b1f56d8828ed4",
+      "src/app/page.tsx": "b99633da0c7a190020b8259a3c87ab9bb68b88231b0bbeecb9212b26b8036097",
+      "src/components/ChatHeader.tsx": "8b611c175c0d4993887dac312ab2c3f48a48a22d844ceb8bd99aee123177de30",
+      "src/components/ChatPage.tsx": "ba74e800fcf5a831e7623ed3dc5365eb9d1bd3a4986c87d5602f1e42e1fc84d2",
+      "src/lib/branding.ts": "f46b93c48363699c7901a66a62a5c459c7c5d7b3afe33b767b1588e05469f8e6",
+      "src/lib/types.ts": "6310c9926768ec89647d9dfd928198a49d5876a935269446b2ed1b12d7db3b03"
+    },
+    "artifactManifest": "DEPLOYED-ARTIFACTS.json"
   }
 }

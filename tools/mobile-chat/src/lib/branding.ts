@@ -59,7 +59,7 @@ const DEFAULT_BG_IMAGE =
   const branding: BrandingData = {
     hotel_name: d.hotel_name || d.card?.name || "Hotel",
     hotel_logo: d.hotel_logo || null,
-    name: d.assistant_name || inhotelMeta.displayName || "Concierge",
+    name: inhotelMeta.displayName || d.card?.name || "Concierge",
     color: d.color || inhotelMeta.color || DEFAULT_COLOR,
     hotel_email: d.hotel_email || null,
     assistant_avatar: d.card?.iconUrl || null,
@@ -72,6 +72,8 @@ const DEFAULT_BG_IMAGE =
     greeting: d.greeting || null,
     entity_type: inhotelMeta.entityType || null,
     organization_name: inhotelMeta.organization?.name || null,
+    role: inhotelMeta.role || null,
+    agent_card_name: d.card?.name || null,
   };
 
   // Extract skill IDs from agent card
