@@ -1,0 +1,25 @@
+# Apply once as a cluster administrator. The release workflow cannot modify RBAC.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: github-deploy-mobile-chat-v2
+  namespace: inhtoel-agent-app
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["inhotel-mobile-chat"]
+    verbs: ["get", "patch", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: github-deploy-mobile-chat-v2
+  namespace: inhtoel-agent-app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: github-deploy-mobile-chat-v2
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: User
+    name: github-deploy-mobile-chat-v2@inhotel-prod.iam.gserviceaccount.com
