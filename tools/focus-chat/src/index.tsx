@@ -133,12 +133,14 @@ class Overlay {
     });
     window.visualViewport?.addEventListener("resize", schedule);
     window.visualViewport?.addEventListener("scroll", schedule);
+    window.visualViewport?.addEventListener("scrollend", schedule);
     this.cleanup.push(() => {
       document.removeEventListener("click", outside);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule, true);
       window.visualViewport?.removeEventListener("resize", schedule);
       window.visualViewport?.removeEventListener("scroll", schedule);
+      window.visualViewport?.removeEventListener("scrollend", schedule);
     });
   }
 
@@ -258,9 +260,12 @@ class Overlay {
 
   fitFullscreen(popup: PopupElement, viewport: ReturnType<Overlay["viewport"]>) {
     popup.dataset.fullscreen = "true";
+    // Fullscreen is positioned within the fixed overlay. Account for any
+    // movement of that overlay when the browser pans to the focused field.
+    const origin = this.container.getBoundingClientRect();
     const dimensions = {
-      left: viewport.visualLeft + "px",
-      top: viewport.top + "px",
+      left: viewport.visualLeft - origin.left + "px",
+      top: viewport.top - origin.top + "px",
       width: viewport.visualWidth + "px",
       height: viewport.height + "px",
       maxHeight: viewport.height + "px",
