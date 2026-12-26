@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.claude
+.gstack
+.env.local
+*.png
+old_agent_card.html
+specs
+docs-site

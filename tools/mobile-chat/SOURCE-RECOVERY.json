@@ -1,0 +1,48 @@
+{
+  "archive": "inhotel-mobile-chat-handover.zip",
+  "archiveDate": "2026-04-18",
+  "archiveSha256": "10d869aeee48c0f8c8fa1aef04b9edf50754f3227986824b2eb481fce7f6e39c",
+  "applicationVersion": "0.1.0",
+  "status": "Recovered original application source as supplied in the handover archive. Exact production revision has not been established.",
+  "archiveFiles": {
+    "postcss.config.mjs": "dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde",
+    "Dockerfile": "fcec4c26b5bfaa6d99e864eab484cf2922ae46b9a44470f46d75202c0838cd0c",
+    ".dockerignore": "457fca0d2f36a99c44c168a31769f8f91aa3230a749302578fe583365f42f4ab",
+    "public/file.svg": "2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4",
+    "public/vercel.svg": "f081337b2fee635b455b63275406a3e7f39d6a014e25ad90dab5a67e62a12ac4",
+    "public/next.svg": "55995dfad6ecb4945a1e856ddca03c5e16aa5bf13fd21b4df6a74ae79357bcfc",
+    "public/globe.svg": "b614b9bf183925957661ac851498fe1d8029fd43a62fbfed86f9e2624a57e7cf",
+    "public/window.svg": "644768c4aaeb4767bce293344eeb0c125fb804a94d801440424072202d85e3a1",
+    ".gitignore": "841267d08e738a1ea4fff8526097e23ec7b313802a2ac329c23b3567fd4029ee",
+    "package-lock.json": "37b93fa2382bf6ecd42b948bcd73d469f3eac14143f42ae366b458b612075dd5",
+    "package.json": "133985fcb4b62c2b22344241c095d5ab98a1dbebff89f4d4aa5456f2e74163b9",
+    "tsconfig.json": "5c51df4c59f4510d8c7dadf07a5c32132228826a3b331da5e286207b4df7ef9c",
+    "eslint.config.mjs": "870f1adccecf3051cbcd9fd307cef51d7633cf510979c181a81f4b1797273493",
+    "next.config.ts": "53b224bbd490864cd84bd7a9171fc9ff9d5ce6c8567ab6197568f54df7417794",
+    "src/app/favicon.ico": "bae5ba3915b829fe2ef3db43143e5058dbb7f86ae902ed9d5d0f5f9a3bb3d83f",
+    "src/app/chat/page.tsx": "c462d2f2126b4aad0007bda19035d107c6435fd76617cfd3026fe6539c21d3c4",
+    "src/app/layout.tsx": "ea3968e13750d88a9f86289ee21899f6633a85be779bb2e8f8b3f2534bafae8a",
+    "src/app/page.tsx": "5d9c85d207d85fa5ba31d868abe548151cc61011869ad2f44ee982f422bbdeaa",
+    "src/app/globals.css": "ada1574b856df8cb5a30849305e63b2c7a2c29c219af7664c822d284b6e2ce83",
+    "src/components/ChatThread.tsx": "7451bb877bf5c73aa88281dbe1a9411cca6b971d1c50c923b24d9da919cc408f",
+    "src/components/ChatHeader.tsx": "6974b00fdd7fda751c23db731489cb218b68771aa3152096c8c2c110eb6052a2",
+    "src/components/ChatBubble.tsx": "bc8ff6f0f5d33487282a869ecb59b44465103069ca80bb006a35af663a98a796",
+    "src/components/TypingIndicator.tsx": "909570ef165b9347086e44c7294dc3ef8853ed6970301a92fb86b5358e38f7b2",
+    "src/components/ChatInput.tsx": "7b43a5c51058317e26c3fcd9206751c490d0065ab7a266ab93a72e4288839d15",
+    "src/components/ChatPage.tsx": "fd0ec0d93e0e09dacbd24d60271e86bc7b974445bc0820b5e4a5db2921740a32",
+    "src/lib/types.ts": "5030b672611e2a8537f6b88926885add832452b97102c994b5155069b73ecb55",
+    "src/lib/constants.ts": "00ec910a431b6faee51801fd80895445f49dbc3ef0269ce1e1dd36b231c1509c",
+    "src/lib/branding.ts": "4921e198461d260fa7402b763bfa123d1e3d1f9663897b50997f53ba3dae93cb",
+    "src/lib/a2a.ts": "d588e7204c760ef30158c83449f499c0cdd2347ab98894f9a927036d4951d643"
+  },
+  "adaptations": {
+    "next.config.ts": {
+      "reason": "Scope Turbopack and standalone output tracing to this independently buildable tool inside the monorepo. The archive hash remains recorded above.",
+      "importedSha256": "39a551cee8d3e5b704af1a914c99c45411f2a3f893975a797f2ebc2ece4f8f7b"
+    },
+    "src/app/globals.css": {
+      "reason": "Remove a trailing blank line from the archived stylesheet without changing any CSS rules.",
+      "importedSha256": "9bf0642c0924fd7330cf794230228961f82f2bdae5ed8ea7ea0029a797e8f254"
+    }
+  }
+}

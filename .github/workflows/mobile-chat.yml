@@ -1,0 +1,39 @@
+name: Mobile Chat
+
+on:
+  pull_request:
+    paths:
+      - 'tools/mobile-chat/**'
+      - '.github/workflows/mobile-chat.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/mobile-chat/**'
+      - '.github/workflows/mobile-chat.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tools/mobile-chat
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: tools/mobile-chat/.nvmrc
+          cache: npm
+          cache-dependency-path: tools/mobile-chat/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+      - run: node --test tests/*.test.mjs
