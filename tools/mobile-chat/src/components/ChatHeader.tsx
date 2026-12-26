@@ -9,6 +9,10 @@ interface Props {
   assistantName: string;
   assistantAvatar: string | null;
   backgroundImageUrl: string | null;
+  entityType: string | null;
+  role: string | null;
+  organizationName: string | null;
+  agentCardName: string | null;
   collapsed: boolean;
 }
 
@@ -94,12 +98,16 @@ function detectBrightness(
 }
 
 export default function ChatHeader({
-  hotelName,
   assistantName,
   assistantAvatar,
   backgroundImageUrl,
+  entityType,
+  role,
+  organizationName,
+  agentCardName,
   collapsed,
 }: Props) {
+  const shortName = (agentCardName || assistantName || "").split(/ [–-] /)[0].trim();
   const heroRef = useRef<HTMLDivElement>(null);
   const bgImgRef = useRef<HTMLImageElement | null>(null);
   const [nameLight, setNameLight] = useState(false);
@@ -167,7 +175,17 @@ export default function ChatHeader({
       {/* ── Title bar: always centered ── */}
       <div className="chat-title-bar">
         <div className="chat-title-text">
-          <p className="chat-title-organization">{hotelName}</p>
+          {entityType === "assistant" ? (
+            <>
+              <p className="chat-title-role">{role}</p>
+              <p className="chat-title-org">{organizationName}</p>
+            </>
+          ) : (
+            <>
+              <p className="chat-title-role">{shortName}</p>
+              {role && <p className="chat-title-org">{role}</p>}
+            </>
+          )}
         </div>
       </div>
     </header>

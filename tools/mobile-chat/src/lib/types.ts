@@ -21,6 +21,8 @@ export interface BrandingData {
   greeting: string | null;         // static greeting shown on chat open
   entity_type: string | null;      // "assistant" | "person" | null
   organization_name: string | null; // from agent card metadata
+  role: string | null;              // from agent card metadata
+  agent_card_name: string | null;   // agent card name
 }
 
 export interface A2AMessagePart {
