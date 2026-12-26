@@ -636,6 +636,29 @@ test("mobile keyboard uses the shifted visual viewport and restores the previous
     .toBeCloseTo(initial.popup.bottom, 0);
 });
 
+test("fullscreen keeps the composer flush with the keyboard even when the fixed overlay moves", async ({ page }) => {
+  const { popup } = await arrange(page, { width: 390, height: 844, openPanel: false });
+  const composer = popup.locator("textarea");
+  await expect(composer).toHaveCSS("font-size", "16px");
+  await composer.focus();
+  await page.evaluate(() => {
+    const frame = document.querySelector<HTMLElement>('[data-ih-overlay="1"]')!;
+    // Browser keyboard panning can move the containing fixed overlay.
+    frame.style.setProperty("top", "-28px", "important");
+    Object.defineProperties(window.visualViewport!, {
+      height: { configurable: true, value: 420 },
+      offsetTop: { configurable: true, value: 60 },
+    });
+    window.visualViewport!.dispatchEvent(new Event("scrollend"));
+  });
+  await expect.poll(async () => {
+    const box = (await popup.boundingBox())!;
+    const input = (await popup.locator(".ih-input-area").boundingBox())!;
+    return Math.max(Math.abs(box.y - 60), Math.abs(box.y + box.height - 480),
+      Math.abs(input.y + input.height - 480));
+  }).toBeLessThanOrEqual(1);
+});
+
 test("mobile layout-resizing keyboards dock the composer and restore it on dismissal", async ({
   page,
 }) => {
