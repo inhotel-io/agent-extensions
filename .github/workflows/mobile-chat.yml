@@ -11,9 +11,25 @@ on:
       - 'tools/mobile-chat/**'
       - '.github/workflows/mobile-chat.yml'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Release mode (publish an image only, or publish and deploy)
+        type: choice
+        options:
+          - publish
+          - deploy
+        default: publish
+      verify_baseline:
+        description: Verify the image matches the recorded production application artifacts (for the initial handover)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+
+concurrency:
+  group: mobile-chat-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -25,10 +41,10 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: tools/mobile-chat/.nvmrc
           cache: npm
@@ -37,3 +53,87 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: node --test tests/*.test.mjs
+      - name: Build and check the production container
+        env:
+          VERIFY_BASELINE: ${{ inputs.verify_baseline || false }}
+        run: |
+          docker build --platform linux/amd64 --tag mobile-chat:ci .
+          bash scripts/check-image.sh mobile-chat:ci "$VERIFY_BASELINE"
+
+  release:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT_ID: inhotel-prod
+      GKE_CLUSTER: inhotel-agent
+      GKE_LOCATION: europe-west6
+      GKE_NAMESPACE: inhtoel-agent-app
+      DEPLOYMENT: inhotel-mobile-chat
+      CONTAINER: mobile-chat
+      IMAGE: europe-west6-docker.pkg.dev/inhotel-prod/containers/inhotel-mobile-chat
+      PUBLIC_URL: https://mobile-chat.inhotel.io
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: tools/mobile-chat/.nvmrc
+      - name: Validate deployment configuration
+        env:
+          WIF_PROVIDER: ${{ vars.MOBILE_CHAT_WIF_PROVIDER }}
+          SERVICE_ACCOUNT: ${{ vars.MOBILE_CHAT_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          test -n "$WIF_PROVIDER"
+          test -n "$SERVICE_ACCOUNT"
+      - name: Build the release image before obtaining cloud credentials
+        working-directory: tools/mobile-chat
+        env:
+          VERIFY_BASELINE: ${{ inputs.verify_baseline }}
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag mobile-chat:release .
+          bash scripts/check-image.sh mobile-chat:release "$VERIFY_BASELINE"
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.MOBILE_CHAT_WIF_PROVIDER }}
+          service_account: ${{ vars.MOBILE_CHAT_SERVICE_ACCOUNT }}
+          token_format: access_token
+      - name: Publish the commit-tagged image
+        id: image
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$ACCESS_TOKEN" | docker login -u oauth2accesstoken --password-stdin https://europe-west6-docker.pkg.dev
+          # Every release attempt has a distinct tag, so a retry cannot move a previous release's tag.
+          tag="$IMAGE:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker tag mobile-chat:release "$tag"
+          docker push "$tag"
+          image_ref=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$tag" | grep -F "$IMAGE@sha256:" | head -n1)
+          [[ "$image_ref" =~ @sha256:[0-9a-f]{64}$ ]]
+          echo "image_ref=$image_ref" >> "$GITHUB_OUTPUT"
+          printf '### Mobile Chat image\n\n- Commit: `%s`\n- Tag: `%s`\n- Digest reference: `%s`\n' "$GITHUB_SHA" "$tag" "$image_ref" >> "$GITHUB_STEP_SUMMARY"
+      - uses: google-github-actions/get-gke-credentials@3da1e46a907576cefaa90c484278bb5b259dd395 # v3.0.0
+        if: inputs.mode == 'deploy'
+        with:
+          cluster_name: ${{ env.GKE_CLUSTER }}
+          location: ${{ env.GKE_LOCATION }}
+          project_id: ${{ env.PROJECT_ID }}
+      - name: Roll out the new digest and verify public routes
+        if: inputs.mode == 'deploy'
+        working-directory: tools/mobile-chat
+        env:
+          IMAGE_REF: ${{ steps.image.outputs.image_ref }}
+        run: |
+          bash scripts/deploy-gke.sh "$IMAGE_REF" "$GKE_NAMESPACE" "$DEPLOYMENT" "$CONTAINER" "$PUBLIC_URL"
