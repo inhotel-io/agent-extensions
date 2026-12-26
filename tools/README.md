@@ -8,6 +8,7 @@ examples.
 | --- | --- |
 | [Floating Chat](floating-chat/README.md) | Floating chat for any compatible A2A agent |
 | [Focus Chat](focus-chat/README.md) | Contextual chat from links and buttons for any compatible A2A agent |
+| [Mobile Chat](mobile-chat/README.md) | Mobile-optimized standalone chat from direct links and QR codes |
 
 ## Shared libraries
 
