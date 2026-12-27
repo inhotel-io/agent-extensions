@@ -22965,11 +22965,54 @@ OD =
         var viewport = host.visualViewport;
         var settleTimer = null;
         var settleUntil = 0;
+        var releaseKeyboardViewport = null;
+        var acquireKeyboardViewport = function (document) {
+          // Share the temporary viewport setting with Focus Chat and other
+          // fullscreen chat launchers on the same page.
+          var key = Symbol.for('inhotel.fullscreen-keyboard-viewport');
+          var lease = document[key];
+          if (!lease) {
+            var existing = document.querySelector('meta[name="viewport"]');
+            var meta = existing || document.createElement('meta');
+            var original = meta.getAttribute('content');
+            var directives = (original || '').split(/[,;]/).map(function (value) { return value.trim(); })
+              .filter(function (value) { return value && !/^interactive-widget\s*=/i.test(value); });
+            var content = directives.concat('interactive-widget=resizes-content').join(', ');
+            meta.name = 'viewport';
+            if (original !== content) meta.content = content;
+            if (!existing) document.head.append(meta);
+            lease = document[key] = {
+              count: 0,
+              restore: function () {
+                if (meta.getAttribute('content') !== content) return;
+                if (!existing) meta.remove();
+                else if (original === null) meta.removeAttribute('content');
+                else if (original !== content) meta.content = original;
+              },
+            };
+          }
+          lease.count++;
+          var released = false;
+          return function () {
+            if (released) return;
+            released = true;
+            if (--lease.count === 0) {
+              lease.restore();
+              delete document[key];
+            }
+          };
+        };
         var isMobile = function () {
           return host.matchMedia && host.matchMedia('(max-width: 480px), (max-height: 480px) and (pointer: coarse)').matches;
         };
         var isOpen = function () { return iframe.getAttribute('aria-hidden') === 'false'; };
         var update = function () {
+          if (isMobile() && isOpen() && !releaseKeyboardViewport) {
+            releaseKeyboardViewport = acquireKeyboardViewport(host.document);
+          } else if (!(isMobile() && isOpen()) && releaseKeyboardViewport) {
+            releaseKeyboardViewport();
+            releaseKeyboardViewport = null;
+          }
           var top = Math.max(0, viewport && viewport.offsetTop || 0);
           var left = Math.max(0, viewport && viewport.offsetLeft || 0);
           // A browser may pan a fixed element while revealing an input. Use
@@ -23008,6 +23051,8 @@ OD =
           if (settleTimer === null) settleTimer = host.setTimeout(settle, 80);
         };
         update();
+        var openObserver = new host.MutationObserver(onViewportChange);
+        openObserver.observe(iframe, {attributes: true, attributeFilter: ['aria-hidden']});
         host.addEventListener('resize', onViewportChange);
         host.addEventListener('scroll', onViewportChange);
         host.addEventListener('orientationchange', onViewportChange);
@@ -23019,6 +23064,8 @@ OD =
           viewport.addEventListener('scrollend', onViewportChange);
         }
         return function () {
+          openObserver.disconnect();
+          if (releaseKeyboardViewport) releaseKeyboardViewport();
           if (settleTimer !== null) host.clearTimeout(settleTimer);
           host.removeEventListener('resize', onViewportChange);
           host.removeEventListener('scroll', onViewportChange);
@@ -23243,6 +23290,11 @@ OD =
               switch (i) {
                 case 'chat:loaded':
                   return n.handleChatLoaded(s);
+                case 'chat:surface':
+                  if (s && typeof s.color === 'string' && s.color.length <= 100 &&
+                    window.CSS && window.CSS.supports('color', s.color))
+                    n.iframeRef.style.setProperty('--floating-chat-surface', s.color);
+                  return null;
                 case 'customer:created':
                 case 'customer:updated':
                   return n.handleCacheCustomerId(s);
@@ -24114,7 +24166,9 @@ OD =
                         transform: 'none !important',
                         minHeight: '0 !important', maxHeight: 'none !important',
                         maxWidth: 'none !important', borderRadius: '0 !important',
-                        boxShadow: 'none !important',
+                        // Paint behind translucent native controls outside the
+                        // measured interactive viewport, without moving the input.
+                        boxShadow: '0 50vh 0 50vh var(--floating-chat-surface, ' + (shared.chat_body_background_color || '#fff') + ') !important',
                         '@supports (height: 100dvh)': {height: 'var(--floating-chat-viewport-height, 100dvh) !important'},
                       },
                     } : {}),

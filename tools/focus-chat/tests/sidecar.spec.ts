@@ -729,3 +729,18 @@ test("mobile layout-resizing keyboards dock the composer and restore it on dismi
     .poll(async () => (await popup.boundingBox())!.y)
     .toBeCloseTo(initial.y, 0);
 });
+
+test("fullscreen chat temporarily requests layout resizing and restores the host viewport", async ({ page }) => {
+  await arrange(page, { width: 390, height: 844, openPanel: false });
+  const meta = page.locator('meta[name="viewport"]');
+  await expect(meta).toHaveAttribute("content", "width=device-width, initial-scale=1, interactive-widget=resizes-content");
+  const popup = page.locator(popupSelector);
+  const surface = await popup.locator(".ih-input-area").evaluate(element => getComputedStyle(element).backgroundColor);
+  expect(await popup.evaluate(element => getComputedStyle(element).boxShadow)).toContain(surface);
+  await page.setViewportSize({ width: 800, height: 844 });
+  await expect(meta).toHaveAttribute("content", "width=device-width,initial-scale=1");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(meta).toHaveAttribute("content", /interactive-widget=resizes-content/);
+  await page.locator(popupSelector + " .ih-close").click();
+  await expect(meta).toHaveAttribute("content", "width=device-width,initial-scale=1");
+});

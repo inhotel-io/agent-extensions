@@ -17,6 +17,7 @@ import { loadAgent, resolveCardUrl, inboxId } from "./agent";
 import { normalizeSelector, stableContextKey } from "./context";
 import { FocusSession } from "./session";
 import css from "./popup.css";
+import { acquireKeyboardViewport } from "./keyboard-viewport";
 
 type FocusGlobal = {
   defaults?: Settings;
@@ -98,6 +99,7 @@ class Overlay {
   keyboardBaseline = { width: window.innerWidth, height: window.innerHeight };
   keyboardRestoreTop: number | null = null;
   closed = false;
+  releaseKeyboardViewport: (() => void) | null = null;
 
   constructor(
     readonly host: FocusChatElement,
@@ -156,6 +158,7 @@ class Overlay {
     this.shadow.addEventListener("focusout", onViewportChange);
     this.cleanup.push(() => {
       if (settleTimer !== null) window.clearTimeout(settleTimer);
+      this.releaseKeyboardViewport?.();
       document.removeEventListener("click", outside);
       window.removeEventListener("resize", onViewportChange);
       window.removeEventListener("orientationchange", onViewportChange);
@@ -281,6 +284,7 @@ class Overlay {
   }
 
   fitFullscreen(popup: PopupElement, viewport: ReturnType<Overlay["viewport"]>) {
+    if (!this.releaseKeyboardViewport) this.releaseKeyboardViewport = acquireKeyboardViewport(document);
     popup.dataset.fullscreen = "true";
     // Fullscreen is positioned within the fixed overlay. Account for any
     // movement of that overlay when the browser pans to the focused field.
@@ -318,6 +322,8 @@ class Overlay {
       this.alignAgentPanel();
       return;
     }
+    this.releaseKeyboardViewport?.();
+    this.releaseKeyboardViewport = null;
     const wasFullscreen = popup.dataset.fullscreen === "true";
     if (wasFullscreen) {
       delete popup.dataset.fullscreen;
