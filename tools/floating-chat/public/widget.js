@@ -22963,13 +22963,19 @@ OD =
       },
       observeMobileChatViewport = function (iframe, host) {
         var viewport = host.visualViewport;
+        var settleTimer = null;
+        var settleUntil = 0;
+        var isMobile = function () {
+          return host.matchMedia && host.matchMedia('(max-width: 480px), (max-height: 480px) and (pointer: coarse)').matches;
+        };
+        var isOpen = function () { return iframe.getAttribute('aria-hidden') === 'false'; };
         var update = function () {
           var top = Math.max(0, viewport && viewport.offsetTop || 0);
           var left = Math.max(0, viewport && viewport.offsetLeft || 0);
           // A browser may pan a fixed element while revealing an input. Use
           // the actual fixed-position origin so the iframe still ends exactly
           // at the visual viewport edge.
-          if (host.matchMedia && host.matchMedia('(max-width: 480px), (max-height: 480px) and (pointer: coarse)').matches && iframe.getAttribute('aria-hidden') === 'false') {
+          if (isMobile() && isOpen()) {
             var computed = host.getComputedStyle(iframe);
             var rect = iframe.getBoundingClientRect();
             var fixedTop = parseFloat(computed.top);
@@ -22977,26 +22983,52 @@ OD =
             if (Number.isFinite(fixedTop)) top -= rect.top - fixedTop;
             if (Number.isFinite(fixedLeft)) left -= rect.left - fixedLeft;
           }
-          iframe.style.setProperty('--floating-chat-viewport-top', top + 'px');
-          iframe.style.setProperty('--floating-chat-viewport-left', left + 'px');
-          iframe.style.setProperty('--floating-chat-viewport-width', (viewport && viewport.width || host.innerWidth) + 'px');
-          iframe.style.setProperty('--floating-chat-viewport-height', (viewport && viewport.height || host.innerHeight) + 'px');
+          var write = function (property, value) {
+            var pixels = value + 'px';
+            if (iframe.style.getPropertyValue(property) !== pixels) iframe.style.setProperty(property, pixels);
+          };
+          write('--floating-chat-viewport-top', top);
+          write('--floating-chat-viewport-left', left);
+          write('--floating-chat-viewport-width', viewport && viewport.width || host.innerWidth);
+          write('--floating-chat-viewport-height', viewport && viewport.height || host.innerHeight);
+        };
+        // The keyboard can finish panning after its last viewport event.
+        // Remeasure during that transition instead of pinning an early height
+        // or origin. Restrict the extra work to an open fullscreen chat.
+        var settle = function () {
+          settleTimer = null;
+          if (!isMobile() || !isOpen()) return;
+          update();
+          if (Date.now() < settleUntil) settleTimer = host.setTimeout(settle, 80);
+        };
+        var onViewportChange = function () {
+          update();
+          if (!isMobile() || !isOpen()) return;
+          settleUntil = Date.now() + 1000;
+          if (settleTimer === null) settleTimer = host.setTimeout(settle, 80);
         };
         update();
-        host.addEventListener('resize', update);
-        host.addEventListener('scroll', update);
+        host.addEventListener('resize', onViewportChange);
+        host.addEventListener('scroll', onViewportChange);
+        host.addEventListener('orientationchange', onViewportChange);
+        host.addEventListener('blur', onViewportChange);
+        host.addEventListener('focus', onViewportChange);
         if (viewport) {
-          viewport.addEventListener('resize', update);
-          viewport.addEventListener('scroll', update);
-          viewport.addEventListener('scrollend', update);
+          viewport.addEventListener('resize', onViewportChange);
+          viewport.addEventListener('scroll', onViewportChange);
+          viewport.addEventListener('scrollend', onViewportChange);
         }
         return function () {
-          host.removeEventListener('resize', update);
-          host.removeEventListener('scroll', update);
+          if (settleTimer !== null) host.clearTimeout(settleTimer);
+          host.removeEventListener('resize', onViewportChange);
+          host.removeEventListener('scroll', onViewportChange);
+          host.removeEventListener('orientationchange', onViewportChange);
+          host.removeEventListener('blur', onViewportChange);
+          host.removeEventListener('focus', onViewportChange);
           if (viewport) {
-            viewport.removeEventListener('resize', update);
-            viewport.removeEventListener('scroll', update);
-            viewport.removeEventListener('scrollend', update);
+            viewport.removeEventListener('resize', onViewportChange);
+            viewport.removeEventListener('scroll', onViewportChange);
+            viewport.removeEventListener('scrollend', onViewportChange);
           }
         };
       },

@@ -659,6 +659,46 @@ test("fullscreen keeps the composer flush with the keyboard even when the fixed 
   }).toBeLessThanOrEqual(1);
 });
 
+test("fullscreen remeasures the keyboard boundary after a late viewport pan", async ({ page }) => {
+  const { popup } = await arrange(page, { width: 390, height: 844, openPanel: false });
+  await popup.locator("textarea").focus();
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperties(viewport, {
+      height: { configurable: true, value: 500 },
+      offsetTop: { configurable: true, value: 0 },
+    });
+    viewport.dispatchEvent(new Event("resize"));
+    // Safari can update offsetTop after the event, without firing another.
+    setTimeout(() => {
+      Object.defineProperty(viewport, "offsetTop", { configurable: true, value: 40 });
+    }, 80);
+  });
+  const inputBottom = async () => {
+    const input = (await popup.locator(".ih-input-area").boundingBox())!;
+    return input.y + input.height;
+  };
+  await expect.poll(inputBottom, {timeout: 1500}).toBeCloseTo(540, 0);
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperty(viewport, "height", { configurable: true, value: 450 });
+    viewport.dispatchEvent(new Event("resize"));
+    setTimeout(() => {
+      Object.defineProperty(viewport, "height", { configurable: true, value: 500 });
+    }, 80);
+  });
+  await expect.poll(inputBottom, {timeout: 1500}).toBeCloseTo(540, 0);
+  await popup.locator("textarea").blur();
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    setTimeout(() => {
+      Reflect.deleteProperty(viewport, "height");
+      Reflect.deleteProperty(viewport, "offsetTop");
+    }, 80);
+  });
+  await expect.poll(inputBottom, {timeout: 1500}).toBeCloseTo(844, 0);
+});
+
 test("mobile layout-resizing keyboards dock the composer and restore it on dismissal", async ({
   page,
 }) => {
