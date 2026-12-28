@@ -18,20 +18,6 @@ including the GoVisit Toolkit mirror and Floating Chat's existing Docker context
   configuration precedence, embed and popup behavior, storage policies and
   product-specific transport metadata remain with each consuming product.
 
-## Published agent contacts
-
-The shared parser reads the inHotel A2A metadata extension at
-`https://www.inhotel.io/agents/extensions/inhotel-metadata`. Its optional
-`params.contactDetails` is the ordered list of public phone and email records
-resolved by the card publisher. Each record has either `phone_number` (E.164)
-or `email_address`, optionally with localized `labels`, `owner_type`,
-`place_gers_id` and `display_rank`.
-
-An empty list means no contacts were published for this card. `primaryAgentContacts`
-takes the first valid number and first valid email independently, then uses a
-deployment's `contact_phone` or `contact_email` fallback if that channel is
-missing. These display contacts do not determine contact form delivery.
-
 ## Updating consumers
 
 From the repository root, edit the files here, bump the shared source version
