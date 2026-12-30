@@ -83,6 +83,10 @@ async function main() {
     const iframe = await get(port, '/?token=-1&inbox=smoke-test&version=1.0.0');
     assert.equal(iframe.status, 200, 'Iframe app must be served');
     assert.match(iframe.body, /id="__next"/);
+    assert.match(
+      iframe.body,
+      /role="status" aria-label="Loading chat" class="InitialChatSpinner"/
+    );
     assert.match(iframe.body, /rel="license" href="\/licenses\/LICENSE"/);
 
     const chunks = [...iframe.body.matchAll(/<script[^>]+src="([^"]+)"/g)]

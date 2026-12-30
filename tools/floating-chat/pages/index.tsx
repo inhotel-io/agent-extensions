@@ -5,13 +5,13 @@ import Widget from '../components/Widget';
 import EmbedLanding from '../components/EmbedLanding';
 
 export default function Home() {
-  const {query} = useRouter();
+  const {query, isReady} = useRouter();
   const token = query.token || query.accountId;
   // The launcher's iframe always passes a token. Without one, someone opened
   // the page directly. Read that from the URL on the client: a statically
   // optimised page first renders with an empty query, and the iframe must
   // never render the landing page, which loads the launcher again.
-  const [isDirectVisit, setDirectVisit] = useState(false);
+  const [isDirectVisit, setDirectVisit] = useState<boolean | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -31,6 +31,14 @@ export default function Home() {
         <Widget config={query} />
       ) : isDirectVisit ? (
         <EmbedLanding />
+      ) : isDirectVisit === null || !isReady ? (
+        <div className="InitialChatLoading">
+          <div
+            role="status"
+            aria-label="Loading chat"
+            className="InitialChatSpinner"
+          />
+        </div>
       ) : null}
     </>
   );
