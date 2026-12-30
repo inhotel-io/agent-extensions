@@ -56,6 +56,19 @@ function createLauncherModes() {
     return isTrigger(link) ? link : null;
   }
 
+  // Register independently of iframe readiness so marked agents can be
+  // selected while the initial brand profile or a previous agent is loading.
+  function bindAgentLinks(doc, codes, onSelect) {
+    const click = (event) => {
+      const link = getTrigger(event);
+      const code = link?.getAttribute('data-floating-chat-agent');
+      if (code && codes.includes(code) && onSelect(code, link) !== false)
+        event.preventDefault();
+    };
+    doc.addEventListener('click', click);
+    return () => doc.removeEventListener('click', click);
+  }
+
   function cardIdentity(card, cardUrl, webAddress, isLocalHost) {
     if (!card || typeof card !== 'object') return {};
     const extensions = Array.isArray(
@@ -268,7 +281,7 @@ function createLauncherModes() {
     };
   }
 
-  return {mode, size, basicColor, bindFlexible, getTrigger, cardIdentity};
+  return {mode, size, basicColor, bindFlexible, bindAgentLinks, getTrigger, cardIdentity};
 }
 
 module.exports = {createLauncherModes};

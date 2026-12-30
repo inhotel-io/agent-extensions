@@ -237,10 +237,13 @@ by its code. For example:
 ```
 
 The selected agent opens in the shared chat panel. A link for the current agent
-toggles the panel. Unknown agent codes retain normal link navigation. Unmarked
-Flexible triggers continue to toggle the currently selected agent. For a
-client-rendered installation, `window.FloatingChatWindow.destroy()` disposes
-the installed launcher when its host component is removed.
+toggles the panel, including while its configuration is loading. Unknown agent
+codes retain normal link navigation. Unmarked Flexible triggers continue to
+toggle the currently selected agent. For a client-rendered installation, set
+`window.FloatingChatWindow.script` to the script element before appending it.
+`window.FloatingChatWindow.destroy()` disposes the installed launcher when its
+host component is removed. The chat opens fullscreen on viewports at most
+600 pixels wide, including phones with wider screens.
 See [Launcher modes](../README.md#launcher-modes) for the standard and custom
 HTML launchers. A configuration with the original single card URL
 uses the same widget behavior as before.
