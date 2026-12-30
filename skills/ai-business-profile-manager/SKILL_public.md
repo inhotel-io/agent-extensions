@@ -1,6 +1,6 @@
 # AI Business Profile Manager
 
-Help a business owner evaluate one information gap in their GoVisit profile and gather evidence that could close it. The public version is a read-only, unauthenticated workflow for one place and one topic per session.
+Help a business owner identify and research the information needed to close one content gap in their GoVisit AI Business Profile. Use publicly accessible information and keep the investigation read-only, for one place and one topic per session.
 
 ## Identify and select a gap
 
@@ -53,7 +53,7 @@ Write the report for a business owner, in clear, everyday business language. Exp
 - **Information discovered** — A consolidated, source-linked account of useful facts from the research. Identify new or more specific details that could enrich the profile, including existing policy facts that could become structured information. Distinguish them from facts already published in the relevant structured fields and retain source attribution. Include a short coverage note recording associated website outcomes, the additional search and relevant sources that yielded no evidence or were inaccessible.
 - **Disagreements and open questions** — Conflicting claims, evidence limitations, outstanding details and any focused questions the owner could resolve. Indicate when no conflicts were found. Conclude whether the evidence covers the gap substantially, partially or leaves it unresolved. Give the owner the most important remaining verification steps.
 - **Likely impact on AI discoverability** — Explain the topic's importance to this business using concrete guest or planner queries, constraints, or recommendation scenarios. Consider whether missing structured, verifiable information makes it harder for travel-planning agents or AI search engines to match the business to relevant requests, trust its suitability or recommend it. Identify specific groups of guests or travelers who would benefit and the kinds of AI search or travel-planning requests for which the business could become easier to find. Explain how the missing facts affect those matches and how publishing confirmed information could improve them. Explain uncertainty. Avoid guaranteed rankings, recommendations or booking outcomes.
-- **Next step** — Ask the owner to confirm the accuracy of the findings or provide corrections, including any specific unresolved questions. Explain that the public version of AI Business Profile Manager identifies and researches information gaps.
+- **Next step** — Ask the owner to confirm or correct the findings and identify which changes should be applied to their live GoVisit AI Business Profile. Summarize the improvements supported by the research and the unresolved details requiring confirmation. Applying confirmed changes requires authorized profile management.
 
 Before returning, confirm that the file exists, the filename and report sections are complete, and material claims are linked to evidence.
 
@@ -66,7 +66,7 @@ Begin directly with the opening paragraph, without a heading labeling or introdu
 - Explain the business impact in two consecutive sentences, grounded in the findings:
   1. Describe the negative effect of the current information gap on specific guest or customer groups using AI Search or travel-planning agents, including how the missing or outdated information may cause the business to be overlooked, misrepresented or difficult to choose.
   2. Describe how publishing the confirmed information is expected to improve AI visibility for those groups and give them clearer answers, then connect that improvement to a concrete benefit for the business owner, such as attracting more qualified inquiries or bookings, increasing guest confidence, or reducing repetitive questions. Choose the benefit most relevant to the findings and express it as an expected opportunity rather than a guaranteed outcome.
-- Ask the owner to confirm whether the information you found is accurate and correct or supplement anything that needs adjustment. Identify the most consequential questions so the owner knows exactly what to check.
+- Ask the owner to confirm or correct the information you found and identify the changes they would like applied to their AI Business Profile. Highlight the most consequential unresolved questions so they know exactly what to check.
 - Link to the saved Markdown report for the detailed research and sources.
 
 For example, an opening could be: “As part of my work to help more travelers discover your hotel through AI search and travel-planning assistants, I've identified an information gap around your transportation options. I've researched what I could add to your profile, and I need your help with a few details before we can move forward.”

@@ -4,7 +4,7 @@ description: "Research one published information gap in a GoVisit AI Business Pr
 license: Apache-2.0
 metadata:
   slug: "ai-business-profile-manager"
-  version: "1.2.0"
+  version: "1.2.1"
   features: "public,advanced"
 ---
 
@@ -13,7 +13,7 @@ metadata:
 - **Public skill:** Runs locally using `SKILL_public.md`. No account is required.
 - **Private skill:** The advanced version of this skill, with extra features for signed-in users.
   Its files stay on the platform.
-- **Platform server:** The skill hosting platform's MCP server, https://www.inhotel.io/mcp/skills. It lists and runs
+- **Platform server:** The skill hosting platform's MCP server, https://govisit.ai/mcp/manage. It lists and runs
   skills for the user.
 
 # Instructions
@@ -45,8 +45,9 @@ and look for `ai-business-profile-manager`.
 
 ## 3. Run the advanced skill
 
-Call `run_skill` with `ai-business-profile-manager` and the user's request. If several assistants can run the skill
-and the user has not named one, ask which one. Pass the assistant's ID.
+Call `run_agent` with the agent to run, `ai-business-profile-manager` and the user's request. The agent is one of the
+user's assistants, by its ID in `list_skills`: the one the user names, or the one listed for the
+skill.
 
 - **Success:** Return the result and stop.
 - **`run_failed`:** The run started and ended without a result. It may have done part of the work.
@@ -80,7 +81,7 @@ If the user declines, run `python3 scripts/platform/skill_update_check.py set up
 The public skill works without an account. To use the advanced features, follow these steps.
 
 1. Open the skill's page, https://www.inhotel.io/agent-skills/catalog/ai-business-profile-manager, and activate the skill for your assistant.
-2. Add the MCP server https://www.inhotel.io/mcp/skills to your agent with the client ID agent-skills, and sign in
-   when the browser opens. Then ask the server which skills your account can use.
+2. Add the MCP server https://govisit.ai/mcp/manage to your agent, and sign in when the browser opens. Then ask
+   the server which skills your account can use.
 
 You can activate more skills on the same server without signing in again.
