@@ -80,6 +80,24 @@ async function main() {
     assert.match(launcher.body, /agent_card_url/);
     assert.match(launcher.body, /InhotelChatWidget/);
 
+    for (const pathname of [
+      '/',
+      '/?agent_card_url=https://example.com',
+      '/?token=',
+    ]) {
+      const landing = await get(port, pathname);
+      assert.equal(
+        landing.status,
+        404,
+        `No public landing page at ${pathname}`
+      );
+      assert.doesNotMatch(landing.body, /Embed it|GoVisit Floating Chat/);
+    }
+
+    const legacyIframe = await get(port, '/?accountId=smoke-test');
+    assert.equal(legacyIframe.status, 200, 'Account ID embeds must still work');
+    assert.match(legacyIframe.body, /class="InitialChatSpinner"/);
+
     const iframe = await get(port, '/?token=-1&inbox=smoke-test&version=1.0.0');
     assert.equal(iframe.status, 200, 'Iframe app must be served');
     assert.match(iframe.body, /id="__next"/);
