@@ -23429,6 +23429,7 @@ OD =
               }
             }),
             (n.shouldOpenByDefault = function () {
+              if (n.props.initialTrigger) return false;
               var e = n.props,
                 t = e.defaultIsOpen,
                 r = e.isOpenByDefault,
@@ -23460,7 +23461,9 @@ OD =
                 });
               }
               // An assistant change remounts the chat, so preserve its visibility.
-              if (assistantRemount || n.state.isOpen) {
+              if (!assistantRemount && a.initialTrigger && n.state.isOpen) {
+                n.emitToggleEvent(!0);
+              } else if (assistantRemount || n.state.isOpen) {
                 n.send('inhotel:toggle', {isOpen: n.state.isOpen});
               } else if (n.shouldOpenByDefault()) {
                 n.setState({isOpen: !0}, function () {
@@ -23596,7 +23599,7 @@ OD =
           var r = t.token || t.accountId || t.inbox;
           return (
             (n.state = {
-              isOpen: !1,
+              isOpen: !!t.initialTrigger,
               isLoaded: !1,
               query: '',
               config: {},
@@ -23648,6 +23651,7 @@ OD =
                     return (r = +new Date()), [4, this.fetchWidgetSettings()];
                   case 1:
                     a = I.sent();
+                    if (this.unmounted) return [2];
                     (m = BD(this.props.launcherMode === 'basic' ? 'right' : this.props.launcherMode === 'flexible' ? this.props.position : a.position || this.props.position)),
                       (_ = CD({}, m));
                     y = _.chatContainer;
@@ -23839,11 +23843,14 @@ OD =
           }),
           (t.prototype.connectFlexibleLaunchers = function () {
             var component = this;
+            component.externalTrigger = component.props.initialTrigger;
             component.launcherIdentity = {};
             component.externalLaunchers = launcherModes.bindFlexible(document, function () {
               var state = component.state, values = state.sharedValues || {}, identity = component.launcherIdentity;
               return {
                 ready: state.isLoaded && !(component.props.hideOutsideWorkingHours && state.config.isOutsideWorkingHours),
+                agentCodes: component.props.agentCodes,
+                selectedAgent: component.props.sharedAgent && component.props.sharedAgent.code,
                 open: state.isOpen, values: values, colorMode: component.sharedLook && component.sharedLook.mode,
                 avatar: component.props.sharedAgent && component.props.sharedAgent.avatar_url || identity.avatar,
                 name: identity.name, role: identity.role,
@@ -23851,6 +23858,8 @@ OD =
                 closeLabel: state.languageLabels && state.languageLabels.closeLabel || values.close_chat_text || sharedUI.defaultText('close_chat_text', state.config.locale),
               };
             }, function (link) {
+              var code = link.getAttribute('data-floating-chat-agent');
+              if (code && component.props.onSelectAgent && component.props.onSelectAgent(code, link)) return;
               component.externalTrigger = link;
               if (!component.state.isTransitioning) component.handleToggleOpen();
             });
@@ -23869,6 +23878,7 @@ OD =
             }
           }),
           (t.prototype.componentWillUnmount = function () {
+            this.unmounted = true;
             if (this.disposeMobileViewport) this.disposeMobileViewport();
             this.subscriptions.forEach(function (e) {
               'function' == typeof e && e();
@@ -25030,7 +25040,8 @@ OD =
     const sync = () => {
       const state = getState();
       for (const [link, saved] of originals) {
-        if (!link.isConnected || !state.ready || !isTrigger(link)) {
+        const agent = link.getAttribute('data-floating-chat-agent');
+        if (!link.isConnected || !state.ready || !isTrigger(link) || (agent && !state.agentCodes?.includes(agent))) {
           restore(link, saved);
           originals.delete(link);
         }
@@ -25038,13 +25049,21 @@ OD =
       if (!state.ready) return;
       for (const link of doc.querySelectorAll(marker)) {
         if (!isTrigger(link)) continue;
+        const agent = link.getAttribute('data-floating-chat-agent');
+        if (agent && !state.agentCodes?.includes(agent)) continue;
         const saved = originals.get(link) || remember(link);
+        if (agent && agent !== state.selectedAgent) {
+          restore(link, saved);
+          link.setAttribute('aria-expanded', 'false');
+          link.setAttribute('aria-controls', 'InhotelChatWindowFrame');
+          continue;
+        }
         const values = state.values || {};
         link.setAttribute('aria-expanded', String(state.open));
         link.setAttribute('aria-controls', 'InhotelChatWindowFrame');
         link.setAttribute(
           'aria-label',
-          (state.open ? state.closeLabel : state.openLabel) ||
+          (agent && !state.open && saved.ariaLabel) || (state.open ? state.closeLabel : state.openLabel) ||
             (state.open ? 'Close chat widget' : 'Open chat widget')
         );
         if (saved.image) {
@@ -25104,7 +25123,10 @@ OD =
     };
     const click = (event) => {
       const link = getTrigger(event);
-      if (!link || !getState().ready) return;
+      const state = getState();
+      if (!link || !state.ready) return;
+      const agent = link.getAttribute('data-floating-chat-agent');
+      if (agent && !state.agentCodes?.includes(agent)) return;
       event.preventDefault();
       onToggle(link);
     };
@@ -25131,7 +25153,7 @@ OD =
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['href', 'data-floating-chat-trigger', 'download'],
+        attributeFilter: ['href', 'data-floating-chat-trigger', 'data-floating-chat-agent', 'download'],
       });
     return {
       sync,
@@ -25244,22 +25266,47 @@ OD =
       );
     var sr = document.createElement('div');
     var jE = za(qs);
+    var destroyed = false;
+    if (window.FloatingChatWindow) {
+      window.FloatingChatWindow.destroy = function () {
+        destroyed = true;
+        if (sr.isConnected) {
+          jE.d.unmountComponentAtNode(sr);
+          sr.remove();
+        }
+      };
+    }
     var brandProfile = (document.currentScript && (document.currentScript.getAttribute('data-brand-profile') || document.currentScript.getAttribute('data-branding-profile'))) || sharedSelection.configuration.brand_profile;
-    function renderWidget(brandingSettings) {
-      sharedSelection.configuration = sharedUI.overlay(brandingSettings, sharedSelection.configuration);
-    (sr.id = 'InhotelChatWidget'),
-      document.body.appendChild(sr),
+    function renderWidget(brandingSettings, selection, trigger) {
+      if (destroyed) return;
+      selection = selection || sharedSelection;
+      var address = trigger ? selection.agent_card_url : agentCardUrl;
+      var managed = /^https:\/\/([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)\.agents\.inhotel\.io\/\.well-known\/agent-card\.json$/i.exec(address || '');
+      var configuration = sharedUI.overlay(brandingSettings, selection.configuration);
+      if (!sr.isConnected) {
+        sr.id = 'InhotelChatWidget';
+        document.body.appendChild(sr);
+      }
       jE.d.render(
         Q.d.createElement(Zq, {
+          key: selection.agent ? selection.agent.code : address,
           token: _q,
-          inbox: DD,
-          appearanceProfile: appearanceProfile,
+          inbox: trigger ? (managed ? managed[1] : '') : DD,
+          appearanceProfile: trigger ? configuration.appearance_profile : appearanceProfile,
           appearance: ownAppearance,
-          sharedConfig: sharedSelection.configuration,
-          sharedAgent: sharedSelection.agent,
+          sharedConfig: configuration,
+          sharedAgent: selection.agent,
+          agentCodes: selection.agents.map(function (agent) { return agent.code; }),
+          initialTrigger: trigger,
+          onSelectAgent: function (code, link) {
+            var agent = selection.agents.find(function (entry) { return entry.code === code; });
+            if (!agent || (selection.agent && selection.agent.code === code)) return false;
+            renderWidget(brandingSettings, sharedUI.select(Object.assign({}, ga, {agent_card_url: undefined, default_agent: code})), link);
+            return true;
+          },
           launcherMode: launcherMode,
-          launcherCardUrl: DD ? agentCardUrl : anyCard,
-          agentCard: anyCard,
+          launcherCardUrl: address,
+          agentCard: trigger ? (managed ? '' : address) : anyCard,
           onContactFormSubmit: ga.onContactFormSubmit,
           onMessageFeedback: ga.onMessageFeedback,
           accountId: ar,

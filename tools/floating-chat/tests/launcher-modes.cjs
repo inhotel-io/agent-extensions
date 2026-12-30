@@ -200,6 +200,33 @@ test('Flexible links retain normal navigation before readiness, and marked launc
 });
 
 
+test('agent-specific Flexible links select only configured agents and expose the active panel', () => {
+  const links = ['admin', 'reservations', 'unknown'].map(code => element({
+    href: '/contact', 'data-floating-chat-trigger': '', 'data-floating-chat-agent': code,
+  }));
+  for (const link of links) link.querySelector = () => null;
+  let listener;
+  const doc = {
+    querySelectorAll: () => links,
+    addEventListener: (_, fn) => { listener = fn; },
+    removeEventListener() {},
+  };
+  const state = {ready: true, open: true, agentCodes: ['admin', 'reservations'], selectedAgent: 'admin'};
+  const selected = [];
+  const controller = modes.bindFlexible(doc, () => state, link => selected.push(link.getAttribute('data-floating-chat-agent')));
+  controller.sync();
+  assert.equal(links[0].getAttribute('aria-expanded'), 'true');
+  assert.equal(links[1].getAttribute('aria-expanded'), 'false');
+  assert.equal(links[2].getAttribute('aria-expanded'), null);
+  for (const link of links.slice(1)) listener({target: {closest: () => link}, button: 0, preventDefault() {}});
+  assert.deepEqual(selected, ['reservations']);
+  state.selectedAgent = 'reservations';
+  controller.sync();
+  assert.equal(links[0].getAttribute('aria-expanded'), 'false');
+  assert.equal(links[1].getAttribute('aria-expanded'), 'true');
+  controller.dispose();
+});
+
 test('URL launch markers require a real HTTPS GoVisit place and the exact query value', () => {
   const id = '2cc8dcaa-a919-4735-9dd4-31d2a891b82b';
   const trigger = (href, attrs = {}) => {
