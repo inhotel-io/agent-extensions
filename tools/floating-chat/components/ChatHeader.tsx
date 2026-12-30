@@ -100,7 +100,9 @@ const defaultRegions: Record<string, string> = {
   rm: 'CH',
   ro: 'RO',
   se: 'NO',
+  si: 'LK',
   sl: 'SI',
+  ta: 'LK',
 };
 const nativeLanguageNames: Record<string, string> = {
   ar: 'العربية',
@@ -158,7 +160,9 @@ const nativeLanguageNames: Record<string, string> = {
   rm: 'Rumantsch',
   ro: 'Română',
   se: 'Davvisámegiella',
+  si: 'සිංහල',
   sl: 'Slovenščina',
+  ta: 'தமிழ்',
 };
 const languageOption = (language: string) => {
   let label = nativeLanguageNames[language] || language;

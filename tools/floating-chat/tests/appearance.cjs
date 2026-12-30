@@ -4929,6 +4929,7 @@ test('new destination country languages have complete defaults and are available
     gb: ['en', 'cy', 'gd', 'ga'],
     hr: ['hr', 'it'],
     hu: ['hu'],
+    lk: ['si', 'ta', 'en'],
     lt: ['lt'],
     lv: ['lv'],
     mv: ['dv', 'en'],
@@ -4957,7 +4958,7 @@ test('new destination country languages have complete defaults and are available
   }
   const added = [
     'aa', 'bg', 'da', 'dv', 'et', 'gd', 'hr', 'hu', 'iu', 'lt',
-    'lv', 'nb', 'nn', 'oc', 'qu', 'rm', 'ro', 'se', 'sl',
+    'lv', 'nb', 'nn', 'oc', 'qu', 'rm', 'ro', 'se', 'si', 'sl', 'ta',
   ];
   for (const locale of added) {
     const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
@@ -5037,7 +5038,7 @@ test('bundled language translations cover every UI label and preserve template v
       );
     }
   }
-  assert.equal(Object.keys(catalog).length, 56);
+  assert.equal(Object.keys(catalog).length, 58);
 });
 
 test('the language pull-down inherits panel colors and supports themed overrides', () => {
@@ -5152,7 +5153,7 @@ test('the language menu always shows native language names in a stable alphabeti
     et: 'Eesti', gd: 'Gàidhlig', hr: 'Hrvatski', hu: 'Magyar',
     iu: 'ᐃᓄᒃᑎᑐᑦ', lt: 'Lietuvių', lv: 'Latviešu', nb: 'Norsk bokmål',
     nn: 'Norsk nynorsk', oc: 'Occitan', qu: 'Runasimi', rm: 'Rumantsch',
-    ro: 'Română', se: 'Davvisámegiella', sl: 'Slovenščina',
+    ro: 'Română', se: 'Davvisámegiella', si: 'සිංහල', sl: 'Slovenščina', ta: 'தமிழ்',
   };
   const renderMenu = (locale, supportedLocales) =>
     html(chat({locale, supportedLocales, onSelectLocale() {}}, {headerPanel: 'language'}));

@@ -36,7 +36,7 @@
     {
       "source": "components/ChatHeader.tsx",
       "path": "components/ChatHeader.tsx",
-      "sha256": "c72a0dc6de74f0daf7f281ed60b028179b2e3d8208caf385155b5573cc10e234"
+      "sha256": "864777be610d727c451ee84f9ddf5485223c5ade2a9cf53a043e09de5f22bd03"
     },
     {
       "source": "components/ChatInformation.tsx",
@@ -231,7 +231,7 @@
     {
       "source": "shared-ui/translations.json",
       "path": "shared-ui/translations.json",
-      "sha256": "fea065b2a4936702d6b7f8969a72f92037c9d2a06760d766b89b0f49c9fec4c5"
+      "sha256": "cb7d0f6a7a83b49c627425bbcbc3880cb7f054a65cce0fdf9472e56e08acc6d5"
     },
     {
       "source": "styles/emoji.css",
