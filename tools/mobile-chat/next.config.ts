@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "cdn.prod.website-files.com" },
+      { protocol: "https", hostname: "www.inhotel.io" },
+      { protocol: "https", hostname: "backend.inhotel.io" },
       { protocol: "https", hostname: "image-tc.galaxy.tf" },
       { protocol: "https", hostname: "**.agents.inhotel.io" },
       { protocol: "https", hostname: "storage.googleapis.com" },
